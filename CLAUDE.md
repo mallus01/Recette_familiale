@@ -6,7 +6,7 @@ Point d'entrée de Claude Code pour ce projet. À lire en début de chaque sessi
 
 Webapp privée (sur invitation) qui rassemble les recettes de la famille et numérise des cahiers de recettes manuscrits. Mobile first, installable (PWA). Usage prévu : principalement un seul utilisateur au départ (le porteur de projet, administrateur).
 
-Phase actuelle : **V1, V2 et V3 développées (sprints 0 à 9), développement de la V4, appelée « version 2.0 » (sprints 10 à 12)**.
+Phase actuelle : **V1, V2 et V3 développées (sprints 0 à 9), développement de la V4, appelée « version 2.0 » (sprints 10 à 13 ; sprint 13 : un assistant IA lit les recettes)**.
 
 ## Documents de référence
 
@@ -16,7 +16,8 @@ Phase actuelle : **V1, V2 et V3 développées (sprints 0 à 9), développement d
 | `docs/backlog-v1.md` | Product backlog de la V1 : 33 user stories avec critères d'acceptation, réparties en 5 sprints |
 | `docs/backlog-v2.md` | Product backlog de la V2 : 14 user stories (US-34 à US-47), réparties en 4 sprints (5 à 8) |
 | `docs/backlog-v3.md` | Product backlog de la V3 : 3 user stories (US-48 à US-50), sprint 9 |
-| `docs/backlog-v4.md` | Product backlog de la V4 (« version 2.0 ») : 8 user stories (US-51 à US-58), sprints 10 à 12 |
+| `docs/backlog-v4.md` | Product backlog de la V4 (« version 2.0 ») : 11 user stories (US-51 à US-61), sprints 10 à 13 |
+| `docs/guide-assistant-ia.md` | Connecter Claude aux recettes : connecteur MCP, réglages OAuth de Supabase, règles de lecture seule |
 | `docs/recherche-initiale.md` | Synthèse de la recherche d'idéation (livres de cuisine, applis, numérisation, choix techniques) et ses sources |
 | `assets/palette.jpeg` | Palette de couleurs fournie (color.adobe.com) |
 
@@ -52,7 +53,7 @@ Les trois couleurs claires ne servent **jamais** de couleur de texte sur fond bl
 
 ## Organisation : Scrum en solo
 
-- Sprints de **2 semaines**, V1 en 5 sprints (0 à 4) — voir `docs/backlog-v1.md` ; V2 en 4 sprints (5 à 8) — voir `docs/backlog-v2.md` ; V3 en 1 sprint (9) — voir `docs/backlog-v3.md` ; V4 en 3 sprints (10 à 12) — voir `docs/backlog-v4.md`.
+- Sprints de **2 semaines**, V1 en 5 sprints (0 à 4) — voir `docs/backlog-v1.md` ; V2 en 4 sprints (5 à 8) — voir `docs/backlog-v2.md` ; V3 en 1 sprint (9) — voir `docs/backlog-v3.md` ; V4 en 4 sprints (10 à 13) — voir `docs/backlog-v4.md`.
 - Ordre : 0 Fondations → 1 Capture et lecture IA → 2 Relecture et fiche recette → 3 Mode cuisine et quantités → 4 Accueil et listes.
 - **Definition of Done** : fonctionne sur téléphone, testé en conditions réelles, déployé sur Vercel, cahier des charges à jour.
 - En début de session : indiquer le sprint en cours et la ou les stories travaillées.

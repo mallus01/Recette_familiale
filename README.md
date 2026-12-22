@@ -24,6 +24,7 @@ npm run build && npm start   # version de production, avec le service worker
 - Supabase : schéma et règles d'accès dans `supabase/`
 - Connexion : Supabase Auth (lien magique et code dans un seul e-mail, via Brevo) ; réglages dans `docs/guide-connexion.md`
 - Anti-pause : tâche GitHub Actions quotidienne (`.github/workflows/anti-pause.yml`) ; réglages dans `docs/guide-anti-pause.md`
+- Assistants IA : connecteur MCP `/api/mcp` (Claude lit les recettes), autorisation par le serveur OAuth 2.1 de Supabase ; réglages dans `docs/guide-assistant-ia.md`
 - À venir : modèle d'IA de vision
 
 ## Base Supabase
@@ -56,6 +57,7 @@ psql -d essai -f supabase/migrations/20261115090000_test_ab.sql
 psql -d essai -f supabase/migrations/20261123090000_listes_membre.sql
 psql -d essai -f supabase/migrations/20261123190000_securite.sql
 psql -d essai -f supabase/migrations/20261124090000_affichage.sql
+psql -d essai -f supabase/migrations/20261222090000_acces_ia.sql
 psql -d essai -f supabase/seed.sql
 psql -d essai -f supabase/tests/rls.sql        # « Tous les tests RLS passent »
 psql -d essai -f supabase/tests/stockage.sql   # « Tous les tests de stockage passent »
@@ -69,6 +71,7 @@ psql -d essai -f supabase/tests/photos.sql      # « Tous les tests des photos p
 psql -d essai -f supabase/tests/separer-fusionner.sql # « Tous les tests de séparation et fusion passent »
 psql -d essai -f supabase/tests/test-ab.sql     # « Tous les tests du test A/B passent »
 psql -d essai -f supabase/tests/securite.sql    # « Tous les tests de sécurité passent »
+psql -d essai -f supabase/tests/acces-ia.sql    # « Tous les tests de l'accès des assistants passent »
 psql -d essai -f supabase/tests/listes-membre.sql  # « Tous les tests des listes créées passent »
 psql -d essai -f supabase/tests/affichage.sql      # « Tous les tests d'affichage passent »
 ```

@@ -57,6 +57,15 @@ async function Contenu() {
           contraste: affichage?.contraste_renforce ?? false,
         }}
       />
+      <section className="flex flex-col gap-2">
+        <h2 className="font-semibold">Assistant IA</h2>
+        <Link
+          href="/profil/assistant"
+          className="self-start underline decoration-ciel decoration-2 underline-offset-4"
+        >
+          Connecter Claude ou un autre assistant
+        </Link>
+      </section>
       {membre.role === "admin" ? (
         <section className="flex flex-col gap-2">
           <h2 className="font-semibold">Administration</h2>

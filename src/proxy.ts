@@ -2,8 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { dureeSession, OPTIONS_COOKIE, SUPABASE_CLE, SUPABASE_URL } from "@/lib/supabase/config";
 
-// Pages accessibles sans être connecté
-const PAGES_PUBLIQUES = ["/connexion", "/auth/confirm"];
+// Pages accessibles sans être connecté. Le connecteur des assistants IA (US-59) vérifie
+// lui-même leur jeton et répond 401 sans lui.
+const PAGES_PUBLIQUES = ["/connexion", "/auth/confirm", "/api/mcp", "/.well-known"];
+
+// US-60 : l'écran d'autorisation d'un assistant demande d'être connecté. On le retient
+// le temps de la connexion (15 min, comme le lien de l'e-mail) pour y revenir ensuite.
+const CONSENTEMENT = "/oauth/consentement";
+const COOKIE_SUITE = "suite_connexion";
 
 export async function proxy(requete: NextRequest) {
   let reponse = NextResponse.next({ request: requete });
@@ -27,7 +33,25 @@ export async function proxy(requete: NextRequest) {
   const chemin = requete.nextUrl.pathname;
   const publique = PAGES_PUBLIQUES.some((p) => chemin === p || chemin.startsWith(`${p}/`));
 
-  if (!connecte && !publique) return rediriger(requete, reponse, "/connexion");
+  if (!connecte && !publique) {
+    const redirection = rediriger(requete, reponse, "/connexion");
+    if (chemin === CONSENTEMENT)
+      redirection.cookies.set(COOKIE_SUITE, chemin + requete.nextUrl.search, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: requete.nextUrl.protocol === "https:",
+        path: "/",
+        maxAge: 15 * 60,
+      });
+    return redirection;
+  }
+  const suite = requete.cookies.get(COOKIE_SUITE)?.value;
+  if (connecte && suite && chemin === CONSENTEMENT) reponse.cookies.delete(COOKIE_SUITE);
+  else if (connecte && suite && !chemin.startsWith("/api/")) {
+    const redirection = rediriger(requete, reponse, suite.startsWith(`${CONSENTEMENT}?`) ? suite : "/");
+    redirection.cookies.delete(COOKIE_SUITE);
+    return redirection;
+  }
   if (connecte && chemin === "/connexion") return rediriger(requete, reponse, "/");
   return reponse;
 }
