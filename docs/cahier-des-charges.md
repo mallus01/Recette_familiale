@@ -278,6 +278,7 @@ La webapp repose sur Next.js en PWA, Supabase, un modèle d'IA de vision, Brevo 
 | Lecture des cahiers | Claude (Anthropic), modèle d'IA multimodal retenu après un test comparatif avec Gemini (Google) sur de vraies pages | Extraction de la recette structurée et des mots douteux |
 | E-mails | Brevo | Envoi des e-mails de connexion et d'invitation |
 | Hébergement | Vercel | Déploiement de la webapp |
+| Sauvegarde | GitHub Actions vers Google Drive, chaque semaine | Copie de la base et des images hors de Supabase (l'offre gratuite n'en fait aucune) |
 | Assistants IA (V4, sprint 13) | Connecteur MCP dans l'appli (`/api/mcp`, SDK `@modelcontextprotocol/server`), autorisation par le serveur OAuth 2.1 de Supabase | Claude, ou un autre assistant compatible, lit les recettes pour ses réponses |
 
 - Les invitations utilisent le mécanisme natif de Supabase ; elles partagent donc la durée de validité des liens de connexion, soit 15 minutes.
@@ -287,6 +288,9 @@ La webapp repose sur Next.js en PWA, Supabase, un modèle d'IA de vision, Brevo 
 - Aucune contrainte de région d'hébergement : l'hébergement européen n'est pas obligatoire.
 - Une tâche planifiée quotidienne interroge la base pour éviter la mise en pause du projet Supabase après 7 jours d'inactivité.
 - Les scans et photos sont compressés automatiquement à l'envoi (environ 300 Ko par image) pour tenir dans 1 Go de stockage.
+- Sauvegarde (audit complet du 22/12/2026, `docs/guide-sauvegarde.md`) : chaque dimanche, une tâche GitHub Actions exporte la base (`pg_dump` du schéma public et des comptes) et tous les fichiers du stockage dans une archive envoyée sur le Google Drive de l'administrateur ; les 8 dernières sont gardées. L'accès Google se limite aux fichiers créés par la sauvegarde (`drive.file`).
+- Vérifications automatiques (audit complet du 22/12/2026) : chaque pull request lance types, lint, construction de production, `npm audit` des dépendances de l'appli et toutes les séries de tests SQL (`supabase/tests/lancer.sh`). Une nouvelle série de tests SQL y est prise automatiquement.
+- Les pages d'erreur sont en français : « Page introuvable » et « Un problème est survenu », avec un bouton pour réessayer ou revenir à l'accueil.
 - Sécurité (audit du 23/11/2026, `docs/audit-securite.md`) : aucun compte n'est accepté sans invitation, même si l'inscription publique se rouvrait dans Supabase ; un lecteur ne voit que les images que l'appli lui montre ; une photo proposée est toujours rangée sous `photos/<id de la recette>/` ; en-têtes CSP, HSTS et Permissions-Policy sur toutes les pages.
 
 - Assistants IA (V4, sprint 13, `docs/guide-assistant-ia.md`) : chaque membre autorise lui-même un assistant depuis l'écran `/oauth/consentement` ; seuls les assistants qui reviennent vers claude.ai, claude.com ou l'ordinateur local sont acceptés. Avec le jeton d'un assistant (revendication `client_id`), la base ramène le membre au rôle de lecteur et refuse toute écriture (migration `acces_ia`). Toute nouvelle table doit recevoir les mêmes règles restrictives « assistant ia sans … » (relancer la boucle de la migration).
@@ -562,3 +566,4 @@ Propositions faites pour le sprint 13 de la V4 (US-59 à US-61), à valider par 
 | 24/11/2026 | V4 | Sprint 12 : taille du texte et contraste renforcé réglables dans Profil (gardés avec le membre), zones à toucher de 48 px et focus visible pour tous |
 | 22/12/2026 | V4 | Sprint 13 demandé par Mattis : un assistant IA (Claude par exemple) lit les recettes de l'appli pour ses réponses. Connecteur MCP en lecture seule, autorisé par chaque membre via le serveur OAuth 2.1 de Supabase, au plus avec les droits d'un lecteur |
 | 22/12/2026 | V4 | Sprint 13 validé par Mattis : connecteur testé en réel avec Claude (US-59 à US-61 terminées) |
+| 22/12/2026 | Technique | Audit complet de l'appli demandé par Mattis ; suites validées par lui : sauvegarde hebdomadaire sur Google Drive, pages d'erreur en français, vérifications automatiques à chaque pull request, dépendances sans faille connue |

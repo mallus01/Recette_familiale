@@ -18,6 +18,7 @@ Phase actuelle : **V1, V2 et V3 développées (sprints 0 à 9), développement d
 | `docs/backlog-v3.md` | Product backlog de la V3 : 3 user stories (US-48 à US-50), sprint 9 |
 | `docs/backlog-v4.md` | Product backlog de la V4 (« version 2.0 ») : 11 user stories (US-51 à US-61), sprints 10 à 13 |
 | `docs/guide-assistant-ia.md` | Connecter Claude aux recettes : connecteur MCP, réglages OAuth de Supabase, règles de lecture seule |
+| `docs/guide-sauvegarde.md` | Sauvegarde hebdomadaire de la base et des images sur Google Drive : réglages et restauration |
 | `docs/recherche-initiale.md` | Synthèse de la recherche d'idéation (livres de cuisine, applis, numérisation, choix techniques) et ses sources |
 | `assets/palette.jpeg` | Palette de couleurs fournie (color.adobe.com) |
 
@@ -37,6 +38,8 @@ Contraintes qui en découlent :
 - Connexion : `signInWithOtp` de Supabase ; un **seul e-mail** contient le lien magique ET le code à 6 chiffres (modèle d'e-mail personnalisé). Validité 15 min, usage unique. Session de 30 jours par appareil.
 - Invitations : mécanisme natif de Supabase, donc même durée de validité que les liens de connexion (15 min).
 - Offre gratuite : tâche planifiée quotidienne anti-pause (le projet se met en pause après 7 jours d'inactivité) ; compression des images à l'envoi (~300 Ko) pour tenir dans 1 Go de stockage.
+- Sauvegarde : l'offre gratuite n'en fait aucune ; la tâche `sauvegarde.yml` exporte le schéma public, les comptes et tous les espaces de stockage. Une donnée rangée hors du schéma public ou des espaces de stockage ne serait pas sauvegardée.
+- Vérifications : `verifications.yml` lance types, lint, construction et `supabase/tests/lancer.sh` à chaque PR ; une PR doit être verte avant d'être proposée.
 - Écran toujours allumé en mode cuisine : API Screen Wake Lock (fonctionne dans Safari iOS ≥ 16.4 et dans les PWA installées depuis iOS 18.4) ; toujours entourer la requête d'un try/catch et la relancer au retour de visibilité.
 
 ## Palette de couleurs
