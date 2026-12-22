@@ -278,6 +278,7 @@ La webapp repose sur Next.js en PWA, Supabase, un modèle d'IA de vision, Brevo 
 | Lecture des cahiers | Claude (Anthropic), modèle d'IA multimodal retenu après un test comparatif avec Gemini (Google) sur de vraies pages | Extraction de la recette structurée et des mots douteux |
 | E-mails | Brevo | Envoi des e-mails de connexion et d'invitation |
 | Hébergement | Vercel | Déploiement de la webapp |
+| Assistants IA (V4, sprint 13) | Connecteur MCP dans l'appli (`/api/mcp`, SDK `@modelcontextprotocol/server`), autorisation par le serveur OAuth 2.1 de Supabase | Claude, ou un autre assistant compatible, lit les recettes pour ses réponses |
 
 - Les invitations utilisent le mécanisme natif de Supabase ; elles partagent donc la durée de validité des liens de connexion, soit 15 minutes.
 - Le lien magique et le code sont envoyés dans un même e-mail, via un modèle d'e-mail Supabase personnalisé.
@@ -288,6 +289,8 @@ La webapp repose sur Next.js en PWA, Supabase, un modèle d'IA de vision, Brevo 
 - Les scans et photos sont compressés automatiquement à l'envoi (environ 300 Ko par image) pour tenir dans 1 Go de stockage.
 - Sécurité (audit du 23/11/2026, `docs/audit-securite.md`) : aucun compte n'est accepté sans invitation, même si l'inscription publique se rouvrait dans Supabase ; un lecteur ne voit que les images que l'appli lui montre ; une photo proposée est toujours rangée sous `photos/<id de la recette>/` ; en-têtes CSP, HSTS et Permissions-Policy sur toutes les pages.
 
+- Assistants IA (V4, sprint 13, `docs/guide-assistant-ia.md`) : chaque membre autorise lui-même un assistant depuis l'écran `/oauth/consentement` ; seuls les assistants qui reviennent vers claude.ai, claude.com ou l'ordinateur local sont acceptés. Avec le jeton d'un assistant (revendication `client_id`), la base ramène le membre au rôle de lecteur et refuse toute écriture (migration `acces_ia`). Toute nouvelle table doit recevoir les mêmes règles restrictives « assistant ia sans … » (relancer la boucle de la migration).
+
 ## Priorisation en versions
 
 La V1 doit permettre à un utilisateur seul de numériser ses cahiers et de cuisiner avec ; le partage familial arrive en V2.
@@ -297,7 +300,7 @@ La V1 doit permettre à un utilisateur seul de numériser ses cahiers et de cuis
 | V1 | Le cahier numérique, utilisable seul | Connexion lien et code (compte admin unique créé dans Supabase) ; capture en série, file à relire, relecture ; fiche recette avec scan et notes ; tags et gestion des listes fermées ; mode cuisine (écran allumé, étapes, panneau d'ingrédients, progression, swipe, boutons) ; adaptation des quantités et copie ; accueil (recherche, filtres, cahiers, suggestions) ; Favoris et À cuisiner ; tâche anti-pause et compression des images |
 | V2 | La famille | Retrait d'un membre ; photos proposées et validation ; images des valeurs de filtres ; ingrédients surlignés et barrés en mode cuisine ; séparation et fusion de pages ; mises en page dédiées aux grands écrans |
 | V3 | Les bonus | Test A/B des grandes cartes À cuisiner |
-| V4 (« version 2.0 ») | Plus simple pour tous | Renommer un cahier ; ajouter une recette à la main ; listes personnelles créées par chaque membre ; accessibilité pour les personnes âgées (taille du texte, contraste renforcé, grandes zones à toucher) |
+| V4 (« version 2.0 ») | Plus simple pour tous | Renommer un cahier ; ajouter une recette à la main ; listes personnelles créées par chaque membre ; accessibilité pour les personnes âgées (taille du texte, contraste renforcé, grandes zones à toucher) ; un assistant IA comme Claude lit les recettes (sprint 13) |
 
 Aménagements de la V1 :
 
@@ -329,7 +332,7 @@ La V1 est développée selon Scrum, adapté à un projet solo, en sprints de 2 s
 | Sprint 3 | Mode cuisine et quantités | Écran allumé, étapes, panneau d'ingrédients, progression, boutons et swipe, nombre de personnes, bouton Copier |
 | Sprint 4 | Accueil et listes | Recherche, filtres à panneau dépliant, rangées Cahiers et Suggestions, Favoris et À cuisiner avec retrait automatique |
 
-Le détail des user stories et leur suivi : `docs/backlog-v1.md`. La V2 (sprints 5 à 8) : `docs/backlog-v2.md`. La V3 (sprint 9, test A/B des grandes cartes À cuisiner) : `docs/backlog-v3.md`. La V4, appelée « version 2.0 » (sprints 10 à 12) : `docs/backlog-v4.md`.
+Le détail des user stories et leur suivi : `docs/backlog-v1.md`. La V2 (sprints 5 à 8) : `docs/backlog-v2.md`. La V3 (sprint 9, test A/B des grandes cartes À cuisiner) : `docs/backlog-v3.md`. La V4, appelée « version 2.0 » (sprints 10 à 13) : `docs/backlog-v4.md`.
 
 ## Points ouverts à valider
 
@@ -492,6 +495,12 @@ Propositions faites pour le sprint 12 de la V4 (US-56 à US-58) :
 - Contraste renforcé : gris ardoise #2B3A44 et brun taupe #4D4632 (contraste supérieur à 9:1 sur blanc) ; bordures et textes atténués foncent avec eux ; liens soulignés plus épais. Les couleurs claires restent des fonds.
 - Pour tous, quel que soit le réglage : boutons, champs et liens isolés d'au moins 48 px de haut ; boutons ronds (personnes, zoom du scan, retrait en relecture, options des membres) agrandis à 48 px ; contour de focus de 3 px ; la croix du mode cuisine devient « × Quitter ». Les suppressions demandaient déjà une confirmation.
 
+Propositions faites pour le sprint 13 de la V4 (US-59 à US-61), à valider par Mattis :
+
+- L'assistant lit seulement : chercher, lire une recette, lister les classements, lire mes listes, suggestions. Ajouter une recette depuis Claude (lui dicter une recette) serait une story à part.
+- Les scans d'origine ne sont pas envoyés à l'assistant, seulement le texte relu.
+- Seuls Claude (claude.ai, claude.com) et les assistants installés sur l'ordinateur (Claude Code) sont acceptés ; un autre assistant demanderait d'ajouter son adresse de retour dans `src/lib/assistant/jeton.ts`.
+
 ## Journal des décisions
 
 | Date | Sujet | Décision |
@@ -551,3 +560,4 @@ Propositions faites pour le sprint 12 de la V4 (US-56 à US-58) :
 | 23/11/2026 | V4 | Sprint 11 : listes créées par chaque membre (créer, renommer, supprimer, ranger une recette depuis sa fiche), privées |
 | 23/11/2026 | Sécurité | Audit de sécurité (`docs/audit-securite.md`) : 5 failles corrigées (inscription sans invitation, fiches des membres, images lisibles, photo piégée, envoi hors recette) et 2 durcissements (origine des routes API, en-têtes de sécurité) |
 | 24/11/2026 | V4 | Sprint 12 : taille du texte et contraste renforcé réglables dans Profil (gardés avec le membre), zones à toucher de 48 px et focus visible pour tous |
+| 22/12/2026 | V4 | Sprint 13 demandé par Mattis : un assistant IA (Claude par exemple) lit les recettes de l'appli pour ses réponses. Connecteur MCP en lecture seule, autorisé par chaque membre via le serveur OAuth 2.1 de Supabase, au plus avec les droits d'un lecteur |

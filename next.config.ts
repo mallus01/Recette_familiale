@@ -35,6 +35,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // US-59 : description du connecteur des assistants IA, à l'adresse standard aussi.
+  async rewrites() {
+    return [
+      { source: "/.well-known/oauth-protected-resource", destination: "/api/mcp/ressource" },
+      { source: "/.well-known/oauth-protected-resource/api/mcp", destination: "/api/mcp/ressource" },
+    ];
+  },
   async headers() {
     return [
       {
