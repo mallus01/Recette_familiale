@@ -1,0 +1,44 @@
+# Sauvegarde hebdomadaire de la base et des images sur Google Drive (audit du 22/12/2026).
+# Réglages : docs/guide-sauvegarde.md. En cas d'échec, GitHub envoie un e-mail.
+name: Sauvegarde sur Google Drive
+
+on:
+  schedule:
+    - cron: "23 3 * * 0" # chaque dimanche vers 3 h 23 UTC
+  workflow_dispatch: # bouton « Run workflow » pour lancer une sauvegarde à la main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sauvegarde
+  cancel-in-progress: false
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installer le client Supabase
+        run: npm ci --omit=dev --no-audit --no-fund
+      - name: Installer pg_dump 17 (même version que la base Supabase ou plus récente)
+        run: |
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Sauvegarder
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          SAUVEGARDES_A_GARDER: "8"
+        run: node scripts/sauvegarde.mjs
