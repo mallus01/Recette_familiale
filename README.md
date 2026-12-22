@@ -35,7 +35,7 @@ Le schéma est versionné dans `supabase/migrations/` (une migration par évolut
 2. Dans SQL Editor, coller et exécuter chaque fichier de `supabase/migrations/` dans l'ordre de leur nom, puis `supabase/seed.sql` pour les valeurs d'exemple des listes fermées.
 3. Vérifier dans Table Editor que les 14 tables sont là, avec RLS activé (cadenas).
 
-Tester les règles d'accès sur un Postgres local (sans Supabase) :
+Tester les règles d'accès sur un Postgres local (sans Supabase). Le script crée une base neuve par série (faux Supabase, toutes les migrations, `seed.sql`, puis `rls.sql`) ; GitHub le lance aussi à chaque pull request (`.github/workflows/verifications.yml`) :
 
 ```bash
 createdb essai
@@ -77,7 +77,15 @@ psql -d essai -f supabase/tests/acces-ia.sql    # « Tous les tests de l'accès 
 psql -d essai -f supabase/tests/listes-membre.sql  # « Tous les tests des listes créées passent »
 psql -d essai -f supabase/tests/affichage.sql      # « Tous les tests d'affichage passent »
 psql -d essai -f supabase/tests/accueil-inspirant.sql # « Tous les tests de l'accueil qui inspire passent »
+bash supabase/tests/lancer.sh              # toutes les séries
+bash supabase/tests/lancer.sh tags photos  # quelques séries
 ```
+
+Connexion à Postgres : variables habituelles `PGHOST`, `PGUSER`, `PGPASSWORD`.
+
+## Sauvegarde
+
+Chaque dimanche, la base et les images partent sur Google Drive : réglages et restauration dans `docs/guide-sauvegarde.md`.
 
 ## Déploiement sur Vercel
 

@@ -1,0 +1,63 @@
+# Vérifications à chaque pull request (audit du 22/12/2026) : types, lint, construction
+# de production et tests SQL. Une PR rouge signale une régression avant la relecture.
+name: Vérifications
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  appli:
+    name: Types, lint et construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Valeurs factices : la construction n'appelle pas Supabase.
+      NEXT_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_verification
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Types
+        run: npx next typegen && npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Construction
+        run: npm run build
+      - name: Dépendances sans faille connue (hors outils de développement)
+        run: npm audit --omit=dev --audit-level=high
+
+  sql:
+    name: Tests SQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: essai
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: essai
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toutes les séries
+        run: bash supabase/tests/lancer.sh
