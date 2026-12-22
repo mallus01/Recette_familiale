@@ -14,6 +14,7 @@ import { membreConnecte, peutNumeriser } from "@/lib/membre";
 import { urlsSignees } from "@/lib/supabase/images";
 import { creerClientServeur } from "@/lib/supabase/serveur";
 import { BoutonsListes } from "./boutons-listes";
+import { JournalCuisine } from "./journal-cuisine";
 import { Ingredients } from "./ingredients";
 import { Photos } from "./photos";
 
@@ -189,6 +190,8 @@ async function Contenu({
         membreId={membre.id}
         initiales={(listes ?? []).map((l) => l.type as "favori" | "a_cuisiner")}
       />
+
+      {r.statut === "publiee" ? <JournalCuisine recetteId={r.id} /> : null}
 
       {r.souvenir ? (
         <blockquote className="border-l-4 border-jaune pl-4 leading-relaxed whitespace-pre-line text-taupe italic">

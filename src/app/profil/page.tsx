@@ -8,6 +8,7 @@ import { creerClientServeur } from "@/lib/supabase/serveur";
 import type { Taille } from "@/lib/affichage";
 import { AideInstallation } from "../aide-installation";
 import { BoutonDeconnexion } from "../deconnexion";
+import { EffacerJournal } from "./journal-cuisine";
 import { ReglagesAffichage } from "./reglages-affichage";
 
 export const metadata: Metadata = { title: "Profil · Recettes familiales" };
@@ -42,6 +43,10 @@ async function Contenu() {
     .select("taille_texte, contraste_renforce")
     .eq("id", membre.id)
     .maybeSingle<{ taille_texte: Taille; contraste_renforce: boolean }>();
+  // US-66 : nombre de lignes du journal de cuisine (privé, seulement les siennes).
+  const { count: cuissons } = await (await creerClientServeur())
+    .from("cuisson")
+    .select("id", { count: "exact", head: true });
   return (
     <>
       <section className="flex flex-col gap-1">
@@ -57,6 +62,7 @@ async function Contenu() {
           contraste: affichage?.contraste_renforce ?? false,
         }}
       />
+      <EffacerJournal nb={cuissons ?? 0} />
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Assistant IA</h2>
         <Link

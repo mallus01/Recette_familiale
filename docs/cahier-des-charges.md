@@ -123,6 +123,16 @@ Source : palette fournie (color.adobe.com, voir `assets/palette.jpeg`). Les troi
   2. **Les cahiers** : accès aux cahiers d'origine, chacun affiché avec sa photo de couverture.
   3. **Suggestions** : recettes tirées au hasard, avec un nouveau tirage à chaque ouverture de l'accueil et un bouton pour relancer le tirage.
 - Une recette sans photo du plat affiche un extrait de son scan d'origine comme vignette.
+- V5 (sprints 14 et 15, `docs/backlog-v5.md`), de haut en bas :
+  1. **Salutation** « Bonjour » ou « Bonsoir » (dès 18 h) avec le prénom, et la date du jour, à l'heure de Paris ; puis la recherche et les filtres.
+  2. **Idée du jour** : grande carte (image, titre, durée et type, « Transmis par », deux lignes du souvenir, boutons Cuisiner et Voir la recette). Tirage déduit de la date de Paris : même recette toute la journée pour tous, jamais celle tirée la veille.
+  3. **Bientôt Noël** : recettes de l'occasion datée la plus proche, dans les 21 jours (« Dans 3 jours », « Demain », « C'est Noël aujourd'hui »).
+  4. **À cuisiner**, seulement si elle contient des recettes ; sinon une phrase d'aide sous l'idée du jour.
+  5. **Parce que tu as aimé…** et **À redécouvrir**, tirées du journal de cuisine et des Favoris.
+  6. **Les classiques de la famille** (recettes ★), puis **Les cahiers**.
+  7. **Suggestions** : au hasard, au plus la moitié d'un même type de repas ; dès 5 recettes différentes au journal, elles deviennent **Pas encore essayées**. Le bouton « Autres idées » reste.
+- Une recette n'apparaît qu'une fois sur l'accueil, dans l'ordre des rangées ; À cuisiner est gardée entière. Une rangée vide est masquée.
+- Les cartes affichent sous le titre la durée et le type de repas (« 45 min · Dessert »), ou la raison d'une proposition (« Comme « Crêpes » »).
 
 ### Navigation principale
 
@@ -251,18 +261,20 @@ Le modèle compte trois blocs : le cœur des recettes, les membres et l'accès, 
 | Entité | Attributs principaux | Relations |
 | --- | --- | --- |
 | Type de repas | nom unique, image | une valeur par recette |
-| Occasion | nom unique, image | plusieurs par recette (table de liaison) |
+| Occasion | nom unique, image, date fixe facultative (jour et mois, V5) | plusieurs par recette (table de liaison) |
 | Liste perso | type (favori, à cuisiner), date d'ajout | un membre, une recette ; privée |
 | Liste créée | nom (unique pour le membre, sans tenir compte des majuscules), date de création | un membre ; contient des recettes (avec leur date d'ajout) ; privée |
 | Photo | image, statut (en attente, validée), ordre | une recette ; proposée par un membre, validée par l'admin |
 | Test A/B | code, variantes, statut (en cours, terminé), variante retenue | attribue une variante à chaque membre |
 | Mesure A/B | type (affichage, ouverture, cuisinée), variante, jour | un test, un membre ; lue seulement en totaux par l'admin |
+| Cuisson (journal de cuisine, V5) | jour (une ligne par recette et par jour au plus) | un membre, une recette ; privée, même pour l'admin ; effaçable par le membre |
 
 Règles associées :
 
 - Le lien magique et le code ne sont stockés que sous forme d'empreinte, valables 15 minutes et à usage unique.
 - Une photo refusée par l'admin est supprimée.
 - Le retrait automatique de À cuisiner supprime la ligne de liste perso quand on passe la dernière étape.
+- Passer la dernière étape note aussi la recette dans le journal de cuisine (V5) ; « Je l'ai cuisinée » sur la fiche fait de même. La mesure anonyme du test A/B reste séparée et ne garde toujours pas la recette.
 - Quand un membre est retiré, ses recettes numérisées et ses photos validées restent attachées aux recettes, et son nom s'affiche « Ancien membre ».
 
 Note pour l'implémentation : les jetons de connexion et les sessions sont gérés par Supabase Auth ; les tables correspondantes décrivent le comportement attendu, pas forcément des tables à créer à la main.
@@ -305,6 +317,7 @@ La V1 doit permettre à un utilisateur seul de numériser ses cahiers et de cuis
 | V2 | La famille | Retrait d'un membre ; photos proposées et validation ; images des valeurs de filtres ; ingrédients surlignés et barrés en mode cuisine ; séparation et fusion de pages ; mises en page dédiées aux grands écrans |
 | V3 | Les bonus | Test A/B des grandes cartes À cuisiner |
 | V4 (« version 2.0 ») | Plus simple pour tous | Renommer un cahier ; ajouter une recette à la main ; listes personnelles créées par chaque membre ; accessibilité pour les personnes âgées (taille du texte, contraste renforcé, grandes zones à toucher) ; un assistant IA comme Claude lit les recettes (sprint 13) |
+| V5 | Un accueil qui inspire | Idée du jour, rangée de l'occasion qui approche, suggestions équilibrées, Classiques, cartes avec durée et type (sprint 14) ; journal de cuisine privé et rangées personnelles « Parce que tu as aimé », « À redécouvrir », « Pas encore essayées » (sprint 15) |
 
 Aménagements de la V1 :
 
@@ -336,7 +349,7 @@ La V1 est développée selon Scrum, adapté à un projet solo, en sprints de 2 s
 | Sprint 3 | Mode cuisine et quantités | Écran allumé, étapes, panneau d'ingrédients, progression, boutons et swipe, nombre de personnes, bouton Copier |
 | Sprint 4 | Accueil et listes | Recherche, filtres à panneau dépliant, rangées Cahiers et Suggestions, Favoris et À cuisiner avec retrait automatique |
 
-Le détail des user stories et leur suivi : `docs/backlog-v1.md`. La V2 (sprints 5 à 8) : `docs/backlog-v2.md`. La V3 (sprint 9, test A/B des grandes cartes À cuisiner) : `docs/backlog-v3.md`. La V4, appelée « version 2.0 » (sprints 10 à 13) : `docs/backlog-v4.md`.
+Le détail des user stories et leur suivi : `docs/backlog-v1.md`. La V2 (sprints 5 à 8) : `docs/backlog-v2.md`. La V3 (sprint 9, test A/B des grandes cartes À cuisiner) : `docs/backlog-v3.md`. La V4, appelée « version 2.0 » (sprints 10 à 13) : `docs/backlog-v4.md`. La V5, un accueil qui inspire (sprints 14 et 15) : `docs/backlog-v5.md`.
 
 ## Points ouverts à valider
 
@@ -505,6 +518,13 @@ Propositions faites pour le sprint 13 de la V4 (US-59 à US-61), à valider par 
 - Les scans d'origine ne sont pas envoyés à l'assistant, seulement le texte relu.
 - Seuls Claude (claude.ai, claude.com) et les assistants installés sur l'ordinateur (Claude Code) sont acceptés ; un autre assistant demanderait d'ajouter son adresse de retour dans `src/lib/assistant/jeton.ts`.
 
+Propositions faites pour la V5 (US-62 à US-67), à valider par Mattis :
+
+- Proximité de « Parce que tu as aimé… » : même type de repas 3 points, chaque occasion commune 2, chaque ingrédient principal commun 2 (sans sel, poivre, sucre, farine, beurre, œufs, lait, eau, huile, levure, fécule), même cahier 1, même « transmis par » 1 ; une recette cuisinée compte double par rapport à un Favori ; au moins 3 points pour être proposée. Les recettes cuisinées ces 30 derniers jours ne sont pas reproposées.
+- « À redécouvrir » au-delà de 2 mois ; « Pas encore essayées » à partir de 5 recettes différentes au journal.
+- Les fiches ouvertes ne sont pas suivies : le journal, les Favoris et les listes suffisent.
+- « Test recette » repasse en brouillon plutôt que d'être supprimée (aucun écran de suppression pour l'instant).
+
 ## Journal des décisions
 
 | Date | Sujet | Décision |
@@ -566,4 +586,5 @@ Propositions faites pour le sprint 13 de la V4 (US-59 à US-61), à valider par 
 | 24/11/2026 | V4 | Sprint 12 : taille du texte et contraste renforcé réglables dans Profil (gardés avec le membre), zones à toucher de 48 px et focus visible pour tous |
 | 22/12/2026 | V4 | Sprint 13 demandé par Mattis : un assistant IA (Claude par exemple) lit les recettes de l'appli pour ses réponses. Connecteur MCP en lecture seule, autorisé par chaque membre via le serveur OAuth 2.1 de Supabase, au plus avec les droits d'un lecteur |
 | 22/12/2026 | V4 | Sprint 13 validé par Mattis : connecteur testé en réel avec Claude (US-59 à US-61 terminées) |
+| 23/12/2026 | V5 | Audit UI/UX de l'accueil demandé par Mattis ; option retenue « Accueil vivant puis journal » : backlog V5 (US-62 à US-68, sprints 14 et 15). Sprint 14 : idée du jour, rangée de l'occasion qui approche (dates de Noël et du Nouvel An), suggestions équilibrées, Classiques, cartes avec durée et type. Sprint 15 : journal de cuisine privé (fin du mode cuisine, « Je l'ai cuisinée »), rangées personnelles calculées en SQL, sans IA |
 | 22/12/2026 | Technique | Audit complet de l'appli demandé par Mattis ; suites validées par lui : sauvegarde hebdomadaire sur Google Drive, pages d'erreur en français, vérifications automatiques à chaque pull request, dépendances sans faille connue |

@@ -82,11 +82,14 @@ export function ModeCuisine({
     });
   }, [courante]);
 
-  // US-29 : passer la dernière étape retire la recette de À cuisiner, puis ramène à la
-  // fiche ; le prochain passage en mode cuisine repart de l'étape 1.
+  // US-29 : passer la dernière étape retire la recette de À cuisiner, la note dans le
+  // journal de cuisine, puis ramène à la fiche ; le prochain passage en mode cuisine repart de l'étape 1.
   async function terminer() {
     setFin(true);
-    const { data: retirees } = await creerClientNavigateur()
+    const supabase = creerClientNavigateur();
+    // V5 (US-66) : la recette entre dans le journal de cuisine (une fois par jour).
+    const noter = supabase.rpc("noter_cuisson", { p_recette_id: recetteId });
+    const { data: retirees } = await supabase
       .from("liste_perso")
       .delete()
       .eq("membre_id", membreId)
@@ -95,6 +98,7 @@ export function ModeCuisine({
       .select("recette_id");
     // V3 (US-49) : une recette de À cuisiner cuisinée jusqu'au bout.
     if (retirees?.length) mesurerAb("cuisinee");
+    await noter;
     setCourante(0);
     setFin(false);
     router.push(retour);
