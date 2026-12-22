@@ -58,6 +58,8 @@ psql -d essai -f supabase/migrations/20261123090000_listes_membre.sql
 psql -d essai -f supabase/migrations/20261123190000_securite.sql
 psql -d essai -f supabase/migrations/20261124090000_affichage.sql
 psql -d essai -f supabase/migrations/20261222090000_acces_ia.sql
+psql -d essai -f supabase/migrations/20261223090000_accueil_inspirant.sql
+psql -d essai -f supabase/migrations/20261223100000_journal_cuisine.sql
 psql -d essai -f supabase/seed.sql
 psql -d essai -f supabase/tests/rls.sql        # « Tous les tests RLS passent »
 psql -d essai -f supabase/tests/stockage.sql   # « Tous les tests de stockage passent »
@@ -74,6 +76,7 @@ psql -d essai -f supabase/tests/securite.sql    # « Tous les tests de sécurit�
 psql -d essai -f supabase/tests/acces-ia.sql    # « Tous les tests de l'accès des assistants passent »
 psql -d essai -f supabase/tests/listes-membre.sql  # « Tous les tests des listes créées passent »
 psql -d essai -f supabase/tests/affichage.sql      # « Tous les tests d'affichage passent »
+psql -d essai -f supabase/tests/accueil-inspirant.sql # « Tous les tests de l'accueil qui inspire passent »
 ```
 
 ## Déploiement sur Vercel

@@ -30,6 +30,8 @@ type Ligne = {
   nom: string;
   image_chemin: string | null;
   nb: { count: number }[];
+  jour?: number | null;
+  mois?: number | null;
 };
 
 async function Contenu() {
@@ -51,7 +53,7 @@ async function Contenu() {
       .returns<Ligne[]>(),
     supabase
       .from("occasion")
-      .select("id, nom, image_chemin, nb:recette_occasion(count)")
+      .select("id, nom, image_chemin, jour, mois, nb:recette_occasion(count)")
       .order("nom")
       .returns<Ligne[]>(),
   ]);
@@ -67,6 +69,8 @@ async function Contenu() {
       nbRecettes: v.nb[0]?.count ?? 0,
       imageChemin: v.image_chemin,
       image: v.image_chemin ? urls.get(v.image_chemin) : undefined,
+      jour: v.jour ?? null,
+      mois: v.mois ?? null,
     }));
 
   return (

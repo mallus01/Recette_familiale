@@ -12,7 +12,26 @@ type Valeur = {
   nbRecettes: number;
   imageChemin: string | null;
   image?: string;
+  // V5 (US-63) : date fixe d'une occasion, pour la rangée « Bientôt … » de l'accueil.
+  jour?: number | null;
+  mois?: number | null;
 };
+
+const MOIS = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
+const JOURS_MOIS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 const pluriel = (n: number) => (n === 1 ? "1 recette" : `${n} recettes`);
 
@@ -119,6 +138,21 @@ export function ListeFermee({
       )
     )
       setEdition(null);
+  }
+
+  async function changerDate(
+    v: Valeur,
+    jour: number | null,
+    mois: number | null,
+  ) {
+    // Un mois sans jour (ou l'inverse) n'est pas encore une date : on attend l'autre.
+    if ((jour === null) !== (mois === null)) return;
+    await executer(v.id, () =>
+      creerClientNavigateur()
+        .from("occasion")
+        .update({ jour, mois })
+        .eq("id", v.id),
+    );
   }
 
   async function supprimer(v: Valeur) {
@@ -233,6 +267,13 @@ export function ListeFermee({
                 </>
               )}
             </div>
+            {table === "occasion" ? (
+              <DateOccasion
+                valeur={v}
+                desactive={enCours === v.id}
+                onChange={(jour, mois) => changerDate(v, jour, mois)}
+              />
+            ) : null}
             {aSupprimer?.id === v.id ? (
               <div
                 role="alert"
@@ -305,5 +346,77 @@ export function ListeFermee({
         </p>
       ) : null}
     </section>
+  );
+}
+
+// Jour et mois d'une occasion (Noël : 25 décembre). « Sans date » : pas de rangée du moment.
+function DateOccasion({
+  valeur,
+  desactive,
+  onChange,
+}: {
+  valeur: Valeur;
+  desactive: boolean;
+  onChange: (jour: number | null, mois: number | null) => void;
+}) {
+  const [jour, setJour] = useState<number | null>(valeur.jour ?? null);
+  const [mois, setMois] = useState<number | null>(valeur.mois ?? null);
+  const max = mois ? JOURS_MOIS[mois - 1] : 31;
+  const choisir = (j: number | null, m: number | null) => {
+    if (j !== null && m !== null) j = Math.min(j, JOURS_MOIS[m - 1]);
+    setJour(j);
+    setMois(m);
+    onChange(j, m);
+  };
+  return (
+    <fieldset className="flex flex-wrap items-center gap-2 pl-15 text-sm">
+      <legend className="sr-only">Date de {valeur.nom}</legend>
+      <span className="text-taupe">Date fixe</span>
+      <select
+        aria-label={`Jour de ${valeur.nom}`}
+        value={jour ?? ""}
+        disabled={desactive}
+        onChange={(e) =>
+          choisir(
+            e.target.value ? Number(e.target.value) : null,
+            e.target.value ? mois : null,
+          )
+        }
+        className="rounded-lg border border-ardoise/25 bg-white px-2"
+      >
+        <option value="">—</option>
+        {Array.from({ length: max }, (_, k) => (
+          <option key={k + 1} value={k + 1}>
+            {k + 1}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label={`Mois de ${valeur.nom}`}
+        value={mois ?? ""}
+        disabled={desactive}
+        onChange={(e) => {
+          const m = e.target.value ? Number(e.target.value) : null;
+          choisir(m ? jour : null, m);
+        }}
+        className="rounded-lg border border-ardoise/25 bg-white px-2"
+      >
+        <option value="">Sans date</option>
+        {MOIS.map((nom, k) => (
+          <option key={nom} value={k + 1}>
+            {nom}
+          </option>
+        ))}
+      </select>
+      {jour === null || mois === null ? (
+        <span className="text-taupe">
+          {jour === null && mois === null
+            ? "Pas de rangée sur l’accueil"
+            : "Choisis le jour et le mois"}
+        </span>
+      ) : (
+        <span className="text-taupe">Mise en avant 3 semaines avant</span>
+      )}
+    </fieldset>
   );
 }
