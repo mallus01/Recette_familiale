@@ -561,3 +561,4 @@ Propositions faites pour le sprint 13 de la V4 (US-59 à US-61), à valider par 
 | 23/11/2026 | Sécurité | Audit de sécurité (`docs/audit-securite.md`) : 5 failles corrigées (inscription sans invitation, fiches des membres, images lisibles, photo piégée, envoi hors recette) et 2 durcissements (origine des routes API, en-têtes de sécurité) |
 | 24/11/2026 | V4 | Sprint 12 : taille du texte et contraste renforcé réglables dans Profil (gardés avec le membre), zones à toucher de 48 px et focus visible pour tous |
 | 22/12/2026 | V4 | Sprint 13 demandé par Mattis : un assistant IA (Claude par exemple) lit les recettes de l'appli pour ses réponses. Connecteur MCP en lecture seule, autorisé par chaque membre via le serveur OAuth 2.1 de Supabase, au plus avec les droits d'un lecteur |
+| 22/12/2026 | V4 | Sprint 13 validé par Mattis : connecteur testé en réel avec Claude (US-59 à US-61 terminées) |
